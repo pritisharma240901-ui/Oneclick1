@@ -1,0 +1,1872 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>One Click — All-in-One Super App</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Smooth scrolling & custom scrollbar */
+    * { -webkit-tap-highlight-color: transparent; }
+    body { font-family: 'Inter', sans-serif; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    .app-card { transition: transform 0.18s cubic-bezier(.4,0,.2,1), box-shadow 0.18s ease; }
+    .app-card:active { transform: scale(0.96); }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    .animate-fade { animation: fadeIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[90%] max-w-sm pointer-events-none"></div>
+
+  <!-- Alarm Ringing Modal -->
+  <div id="alarm-ring-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 max-w-sm w-full text-center shadow-2xl border border-slate-200 dark:border-slate-800 animate-fade">
+      <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400 flex items-center justify-center text-3xl animate-bounce">⏰</div>
+      <h3 class="text-xl font-bold mb-1">Alarm Ringing!</h3>
+      <p id="alarm-ring-label" class="text-slate-500 dark:text-slate-400 mb-6 text-sm">Time's up</p>
+      <button onclick="stopAlarmSound()" class="w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold shadow-lg shadow-rose-500/30 transition">Dismiss Alarm</button>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-40 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800/80">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Left: Back button (when inside tool) or App Icon + Title -->
+      <div class="flex items-center gap-3 min-w-0">
+        <button id="back-btn" onclick="goHome()" class="hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition flex-shrink-0" aria-label="Back to Home">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+
+        <!-- Custom Crisp SVG App Icon ("One Click" Bento Monogram) -->
+        <div id="header-logo" onclick="goHome()" class="cursor-pointer flex items-center gap-2.5 min-w-0">
+          <svg id="one-click-svg-icon" class="w-10 h-10 flex-shrink-0 drop-shadow-sm" viewBox="0 0 128 128" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="ocGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#6366F1"/>
+                <stop offset="50%" stop-color="#8B5CF6"/>
+                <stop offset="100%" stop-color="#EC4899"/>
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" rx="30" fill="url(#ocGrad)"/>
+            <!-- Bento 2x2 subtle grid -->
+            <rect x="20" y="20" width="38" height="38" rx="11" fill="rgba(255,255,255,0.22)"/>
+            <rect x="70" y="20" width="38" height="38" rx="11" fill="rgba(255,255,255,0.16)"/>
+            <rect x="20" y="70" width="38" height="38" rx="11" fill="rgba(255,255,255,0.16)"/>
+            <rect x="70" y="70" width="38" height="38" rx="11" fill="rgba(255,255,255,0.95)"/>
+            <!-- Bold "1" & Click Cursor / Spark -->
+            <path d="M35 32h8v20h-6V38h-4v-4l2-2z" fill="#FFFFFF"/>
+            <circle cx="89" cy="39" r="7" fill="#FFFFFF"/>
+            <path d="M31 89h16M39 81v16" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+            <path d="M82 81l16 7-7 2-2 7-7-16z" fill="#4F46E5"/>
+          </svg>
+          <div class="truncate">
+            <h1 id="header-title" class="text-lg font-extrabold tracking-tight leading-tight truncate">One Click</h1>
+            <p id="header-subtitle" class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">19-in-1 Super App</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Download Icon PNG + Theme Toggle -->
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <button onclick="downloadAppIconPNG()" title="Download 512x512 App Icon PNG" class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-300 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition border border-indigo-200/60 dark:border-indigo-800/60">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3"/></svg>
+          <span class="hidden sm:inline">Icon PNG</span>
+        </button>
+        <button id="theme-toggle" onclick="toggleTheme()" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition" aria-label="Toggle Theme">
+          <span id="theme-icon" class="text-base leading-none">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5">
+
+    <!-- ==================== HOME LAUNCHER VIEW ==================== -->
+    <section id="home-view" class="animate-fade">
+      <!-- Live Mini Status Banner -->
+      <div class="mb-5 p-4 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-lg shadow-indigo-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <p class="text-xs uppercase tracking-wider font-semibold text-white/80">Welcome to One Click</p>
+          <h2 id="home-clock" class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-0.5">--:--:--</h2>
+          <p id="home-date" class="text-xs text-white/85 mt-0.5">Loading date...</p>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="openTool('calculator')" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-semibold backdrop-blur-sm transition">🧮 Quick Calc</button>
+          <button onclick="openTool('notebook')" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-semibold backdrop-blur-sm transition">📝 New Note</button>
+          <button onclick="openTool('sports')" class="px-3 py-1.5 rounded-xl bg-white/20 hover:bg-white/30 text-xs font-semibold backdrop-blur-sm transition">🏏 Live Score</button>
+        </div>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative mb-5">
+        <svg class="w-5 h-5 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/></svg>
+        <input id="tool-search" type="text" oninput="filterTools()" placeholder="Search 19 tools (Calculator, Locker, Hindi, Scanner, Cricket...)" class="w-full pl-11 pr-4 py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500 shadow-sm text-sm" />
+      </div>
+
+      <!-- Bento / App Grid -->
+      <div id="tools-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3.5"></div>
+      <p id="no-tools-msg" class="hidden text-center text-slate-500 py-10 text-sm">No matching tool found. Try another keyword.</p>
+    </section>
+
+    <!-- ==================== TOOL CONTAINER VIEW ==================== -->
+    <section id="tool-view" class="hidden animate-fade"></section>
+
+  </main>
+
+  <footer class="py-4 text-center text-xs text-slate-400 dark:text-slate-600 border-t border-slate-200/60 dark:border-slate-800/60 mt-8">
+    One Click Super App • All 19 Tools Offline-Ready & Privacy-First
+  </footer>
+
+  <!-- ==================== JAVASCRIPT APPLICATION ==================== -->
+  <script>
+    // =========================================================================
+    // 1. SAFE STORAGE & UTILITIES
+    // =========================================================================
+    const store = {
+      get(key, fallback) {
+        try {
+          const val = localStorage.getItem('oc_' + key);
+          return val ? JSON.parse(val) : fallback;
+        } catch (e) { return fallback; }
+      },
+      set(key, val) {
+        try { localStorage.setItem('oc_' + key, JSON.stringify(val)); } catch (e) {}
+      }
+    };
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = {
+        info: 'bg-slate-900 dark:bg-white text-white dark:text-slate-900',
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white'
+      };
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-xl text-sm font-medium text-center animate-fade ${colors[type] || colors.info}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 2600);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied to clipboard!', 'success');
+      } catch (e) {
+        showToast('Copy failed', 'error');
+      }
+      ta.remove();
+    }
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // 2. THEME & ICON PNG DOWNLOAD
+    // =========================================================================
+    function initTheme() {
+      const saved = store.get('theme', 'light');
+      applyTheme(saved);
+    }
+    function applyTheme(mode) {
+      document.documentElement.classList.toggle('dark', mode === 'dark');
+      document.getElementById('theme-icon').textContent = mode === 'dark' ? '☀️' : '🌙';
+      store.set('theme', mode);
+    }
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.contains('dark');
+      applyTheme(isDark ? 'light' : 'dark');
+    }
+
+    function downloadAppIconPNG() {
+      const svg = document.getElementById('one-click-svg-icon');
+      const serializer = new XMLSerializer();
+      const svgStr = serializer.serializeToString(svg);
+      const canvas = document.createElement('canvas');
+      canvas.width = 512;
+      canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      const img = new Image();
+      const blob = new Blob([svgStr], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      img.onload = () => {
+        ctx.drawImage(img, 0, 0, 512, 512);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = 'OneClick-App-Icon-512x512.png';
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('512x512 App Icon downloaded!', 'success');
+      };
+      img.src = url;
+    }
+
+    // =========================================================================
+    // 3. TOOLS REGISTRY (ALL 19 TOOLS)
+    // =========================================================================
+    const TOOLS = [
+      { id: 'calculator', name: 'Calculator', desc: 'Smart calc & history', icon: '🧮', color: 'from-blue-500 to-indigo-600', tags: 'math compute add' },
+      { id: 'calendar', name: 'Calendar', desc: 'Events & reminders', icon: '📅', color: 'from-rose-500 to-pink-600', tags: 'date schedule' },
+      { id: 'alarm', name: 'Alarm', desc: 'Live sound alerts', icon: '⏰', color: 'from-amber-500 to-orange-600', tags: 'wake clock beep' },
+      { id: 'timezone', name: 'Time Zone', desc: 'World clock & convert', icon: '🌍', color: 'from-cyan-500 to-blue-600', tags: 'ist dubai london ny tokyo' },
+      { id: 'watch', name: 'Watch', desc: 'Clock, Stopwatch, Timer', icon: '⌚', color: 'from-violet-500 to-purple-600', tags: 'analog digital lap' },
+      { id: 'notebook', name: 'Notebook', desc: 'Notes & quick ideas', icon: '📝', color: 'from-yellow-500 to-amber-600', tags: 'write memo' },
+      { id: 'library', name: 'Library', desc: 'Books, PDFs & reading', icon: '📚', color: 'from-emerald-500 to-teal-600', tags: 'file add study' },
+      { id: 'filemanager', name: 'File Manager', desc: 'All files & media', icon: '📁', color: 'from-sky-500 to-indigo-600', tags: 'storage docs' },
+      { id: 'account', name: 'Digital Account', desc: 'Hisaab / Credit-Debit', icon: '💳', color: 'from-green-500 to-emerald-600', tags: 'ledger money expense income' },
+      { id: 'locker', name: 'Digital Locker', desc: 'PIN-protected vault', icon: '🔐', color: 'from-slate-700 to-slate-900', tags: 'secure pin private id' },
+      { id: 'audio', name: 'Audio Recorder', desc: 'Voice memo & save', icon: '🎙️', color: 'from-red-500 to-rose-600', tags: 'mic sound record' },
+      { id: 'video', name: 'Video Recorder', desc: 'Camera video capture', icon: '🎥', color: 'from-fuchsia-500 to-purple-600', tags: 'cam record' },
+      { id: 'compressor', name: 'Compressor', desc: 'Shrink image KB size', icon: '🗜️', color: 'from-teal-500 to-cyan-600', tags: 'photo optimize' },
+      { id: 'scanner', name: 'Scanner', desc: 'Doc scan & B&W filter', icon: '📄', color: 'from-indigo-500 to-blue-600', tags: 'document rotate pdf' },
+      { id: 'newspaper', name: 'Newspaper', desc: 'EN & Hindi headlines', icon: '📰', color: 'from-orange-500 to-red-600', tags: 'news india tech sports' },
+      { id: 'sports', name: 'Sport Live Score', desc: 'Cricket, Football, Kabaddi', icon: '🏏', color: 'from-lime-500 to-green-600', tags: 'ipl india match live' },
+      { id: 'dictionary', name: 'Dictionary', desc: '100+ words & custom', icon: '📖', color: 'from-purple-500 to-indigo-600', tags: 'english meaning vocab' },
+      { id: 'translate', name: 'Hindi ↔ English', desc: 'Instant translator', icon: '🗣️', color: 'from-pink-500 to-rose-600', tags: 'hinglish translate' },
+      { id: 'chatbox', name: 'Chat Box', desc: 'Smart chat & threads', icon: '💬', color: 'from-blue-500 to-cyan-500', tags: 'message emoji reply' }
+    ];
+
+    let activeTool = null;
+    let activeIntervals = [];
+    let activeStreams = [];
+
+    function cleanupActiveTool() {
+      activeIntervals.forEach(id => clearInterval(id));
+      activeIntervals = [];
+      activeStreams.forEach(stream => { try { stream.getTracks().forEach(t => t.stop()); } catch (e) {} });
+      activeStreams = [];
+    }
+
+    function renderHomeGrid(filter = '') {
+      const grid = document.getElementById('tools-grid');
+      const q = filter.trim().toLowerCase();
+      const filtered = TOOLS.filter(t => !q || t.name.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q) || t.tags.includes(q));
+      document.getElementById('no-tools-msg').classList.toggle('hidden', filtered.length > 0);
+      grid.innerHTML = filtered.map(t => `
+        <button onclick="openTool('${t.id}')" class="app-card text-left p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-indigo-400 dark:hover:border-indigo-500 shadow-sm hover:shadow-md flex flex-col justify-between gap-3 group">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br ${t.color} text-white flex items-center justify-center text-2xl shadow-md group-hover:scale-105 transition">
+            ${t.icon}
+          </div>
+          <div>
+            <h3 class="font-bold text-sm sm:text-base leading-snug">${t.name}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 line-clamp-1">${t.desc}</p>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function filterTools() {
+      renderHomeGrid(document.getElementById('tool-search').value);
+    }
+
+    function goHome() {
+      cleanupActiveTool();
+      activeTool = null;
+      document.getElementById('home-view').classList.remove('hidden');
+      document.getElementById('tool-view').classList.add('hidden');
+      document.getElementById('tool-view').innerHTML = '';
+      document.getElementById('back-btn').classList.add('hidden');
+      document.getElementById('header-title').textContent = 'One Click';
+      document.getElementById('header-subtitle').textContent = '19-in-1 Super App';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openTool(id) {
+      cleanupActiveTool();
+      const tool = TOOLS.find(t => t.id === id);
+      if (!tool) return;
+      activeTool = id;
+      document.getElementById('home-view').classList.add('hidden');
+      const container = document.getElementById('tool-view');
+      container.classList.remove('hidden');
+      document.getElementById('back-btn').classList.remove('hidden');
+      document.getElementById('header-title').textContent = tool.name;
+      document.getElementById('header-subtitle').textContent = tool.desc;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      const renderers = {
+        calculator: renderCalculator,
+        calendar: renderCalendar,
+        alarm: renderAlarm,
+        timezone: renderTimeZone,
+        watch: renderWatch,
+        notebook: renderNotebook,
+        library: renderLibrary,
+        filemanager: renderFileManager,
+        account: renderAccount,
+        locker: renderLocker,
+        audio: renderAudioRecorder,
+        video: renderVideoRecorder,
+        compressor: renderCompressor,
+        scanner: renderScanner,
+        newspaper: renderNewspaper,
+        sports: renderSports,
+        dictionary: renderDictionary,
+        translate: renderTranslator,
+        chatbox: renderChatBox
+      };
+      if (renderers[id]) renderers[id](container);
+    }
+
+    // =========================================================================
+    // 4. GLOBAL CLOCK & BACKGROUND ALARM CHECKER
+    // =========================================================================
+    let alarmAudioCtx = null;
+    let alarmBeepInterval = null;
+
+    function playAlarmSound(label) {
+      document.getElementById('alarm-ring-label').textContent = label || 'Alarm';
+      const modal = document.getElementById('alarm-ring-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      try {
+        alarmAudioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const beep = () => {
+          if (!alarmAudioCtx) return;
+          const osc = alarmAudioCtx.createOscillator();
+          const gain = alarmAudioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, alarmAudioCtx.currentTime);
+          gain.gain.setValueAtTime(0.25, alarmAudioCtx.currentTime);
+          osc.connect(gain);
+          gain.connect(alarmAudioCtx.destination);
+          osc.start();
+          osc.stop(alarmAudioCtx.currentTime + 0.25);
+        };
+        beep();
+        alarmBeepInterval = setInterval(beep, 650);
+      } catch (e) {}
+    }
+
+    function stopAlarmSound() {
+      const modal = document.getElementById('alarm-ring-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (alarmBeepInterval) { clearInterval(alarmBeepInterval); alarmBeepInterval = null; }
+      if (alarmAudioCtx) { try { alarmAudioCtx.close(); } catch (e) {} alarmAudioCtx = null; }
+    }
+
+    let lastCheckedMinute = '';
+    setInterval(() => {
+      const now = new Date();
+      const homeClock = document.getElementById('home-clock');
+      const homeDate = document.getElementById('home-date');
+      if (homeClock) homeClock.textContent = now.toLocaleTimeString('en-IN', { hour12: true });
+      if (homeDate) homeDate.textContent = now.toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+      // Check alarms
+      const hhmm = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      if (hhmm !== lastCheckedMinute) {
+        lastCheckedMinute = hhmm;
+        const alarms = store.get('alarms', []);
+        alarms.forEach(a => {
+          if (a.enabled && a.time === hhmm) {
+            playAlarmSound(a.label || `Alarm (${a.time})`);
+          }
+        });
+      }
+    }, 1000);
+
+    // Helper: Add file to global File Manager
+    function addToFileManager(fileObj) {
+      const files = store.get('files', []);
+      files.unshift({ id: Date.now() + Math.random(), date: new Date().toLocaleDateString('en-IN'), ...fileObj });
+      store.set('files', files);
+    }
+
+    // =========================================================================
+    // TOOL 1: CALCULATOR
+    // =========================================================================
+    function renderCalculator(el) {
+      let expr = '';
+      let history = store.get('calc_history', []);
+
+      el.innerHTML = `
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="bg-slate-100 dark:bg-slate-950 rounded-2xl p-4 text-right mb-4 min-h-[96px] flex flex-col justify-end">
+              <div id="calc-expr" class="text-sm text-slate-500 break-all min-h-[20px]"></div>
+              <div id="calc-display" class="text-3xl sm:text-4xl font-extrabold tracking-tight break-all">0</div>
+            </div>
+            <div class="grid grid-cols-4 gap-2.5">
+              ${['C','⌫','%','/','7','8','9','*','4','5','6','-','1','2','3','+','00','0','.','='].map(k => {
+                const isOp = ['/','*','-','+','%'].includes(k);
+                const isEq = k === '=';
+                const isClr = k === 'C' || k === '⌫';
+                const cls = isEq ? 'bg-indigo-600 hover:bg-indigo-700 text-white' :
+                            isOp ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-200' :
+                            isClr ? 'bg-rose-100 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 hover:bg-rose-200' :
+                            'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700';
+                return `<button data-k="${k}" class="calc-btn py-4 rounded-2xl font-bold text-lg transition active:scale-95 ${cls}">${k}</button>`;
+              }).join('')}
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-bold">History</h3>
+              <button id="calc-clear-hist" class="text-xs text-rose-500 hover:underline">Clear</button>
+            </div>
+            <div id="calc-history" class="flex-1 space-y-2 max-h-80 overflow-y-auto text-sm"></div>
+          </div>
+        </div>
+      `;
+
+      const displayEl = el.querySelector('#calc-display');
+      const exprEl = el.querySelector('#calc-expr');
+      const histEl = el.querySelector('#calc-history');
+
+      function drawHistory() {
+        histEl.innerHTML = history.length ? history.map(h => `
+          <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60">
+            <div class="text-xs text-slate-500">${escapeHTML(h.e)}</div>
+            <div class="font-bold text-indigo-600 dark:text-indigo-400">= ${escapeHTML(h.r)}</div>
+          </div>
+        `).join('') : '<p class="text-slate-400 text-xs">No calculations yet.</p>';
+      }
+      drawHistory();
+
+      el.querySelectorAll('.calc-btn').forEach(btn => {
+        btn.onclick = () => {
+          const k = btn.dataset.k;
+          if (k === 'C') { expr = ''; exprEl.textContent = ''; displayEl.textContent = '0'; }
+          else if (k === '⌫') { expr = expr.slice(0, -1); displayEl.textContent = expr || '0'; }
+          else if (k === '=') {
+            if (!expr) return;
+            try {
+              const safe = expr.replace(/[^0-9+\-*/.%() ]/g, '');
+              const res = Function('"use strict";return (' + safe + ')')();
+              const formatted = Number.isFinite(res) ? String(Number(res.toFixed(8))) : 'Error';
+              exprEl.textContent = expr + ' =';
+              displayEl.textContent = formatted;
+              if (formatted !== 'Error') {
+                history.unshift({ e: expr, r: formatted });
+                history = history.slice(0, 25);
+                store.set('calc_history', history);
+                drawHistory();
+                expr = formatted;
+              } else { expr = ''; }
+            } catch { displayEl.textContent = 'Error'; expr = ''; }
+          } else {
+            expr += k;
+            displayEl.textContent = expr;
+          }
+        };
+      });
+
+      el.querySelector('#calc-clear-hist').onclick = () => {
+        history = []; store.set('calc_history', []); drawHistory();
+      };
+    }
+
+    // =========================================================================
+    // TOOL 2: CALENDAR
+    // =========================================================================
+    function renderCalendar(el) {
+      let cur = new Date();
+      let selectedDate = cur.toISOString().slice(0, 10);
+      let events = store.get('calendar_events', {});
+
+      el.innerHTML = `
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="flex items-center justify-between mb-4">
+              <button id="cal-prev" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">←</button>
+              <h3 id="cal-month-label" class="font-bold text-lg"></h3>
+              <button id="cal-next" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold">→</button>
+            </div>
+            <div class="grid grid-cols-7 gap-1 text-center text-xs font-semibold text-slate-400 mb-2">
+              <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+            </div>
+            <div id="cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col">
+            <h3 class="font-bold mb-1">Events & Reminders</h3>
+            <p id="cal-sel-label" class="text-xs text-indigo-600 dark:text-indigo-400 font-semibold mb-3"></p>
+            <div class="flex gap-2 mb-4">
+              <input id="cal-ev-input" type="text" placeholder="Add reminder..." class="flex-1 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+              <button id="cal-ev-add" class="px-3.5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Add</button>
+            </div>
+            <div id="cal-ev-list" class="space-y-2 flex-1 overflow-y-auto max-h-64"></div>
+          </div>
+        </div>
+      `;
+
+      function draw() {
+        const y = cur.getFullYear(), m = cur.getMonth();
+        el.querySelector('#cal-month-label').textContent = cur.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+        const firstDay = new Date(y, m, 1).getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const todayStr = new Date().toISOString().slice(0, 10);
+        let html = '';
+        for (let i = 0; i < firstDay; i++) html += `<div></div>`;
+        for (let d = 1; d <= daysInMonth; d++) {
+          const ds = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const isSel = ds === selectedDate;
+          const isToday = ds === todayStr;
+          const hasEv = (events[ds] || []).length > 0;
+          html += `
+            <button data-ds="${ds}" class="cal-day relative h-11 rounded-xl font-semibold text-sm flex flex-col items-center justify-center transition ${isSel ? 'bg-indigo-600 text-white shadow-md' : isToday ? 'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
+              <span>${d}</span>
+              ${hasEv ? `<span class="w-1.5 h-1.5 rounded-full ${isSel ? 'bg-white' : 'bg-rose-500'} mt-0.5"></span>` : ''}
+            </button>
+          `;
+        }
+        el.querySelector('#cal-grid').innerHTML = html;
+        el.querySelectorAll('.cal-day').forEach(b => b.onclick = () => { selectedDate = b.dataset.ds; draw(); });
+        drawEvents();
+      }
+
+      function drawEvents() {
+        el.querySelector('#cal-sel-label').textContent = 'Selected: ' + selectedDate;
+        const list = events[selectedDate] || [];
+        el.querySelector('#cal-ev-list').innerHTML = list.length ? list.map((ev, idx) => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 text-sm">
+            <span class="break-words">${escapeHTML(ev)}</span>
+            <button data-idx="${idx}" class="cal-del text-rose-500 text-xs font-bold px-2 py-1 rounded-lg hover:bg-rose-100 dark:hover:bg-rose-950">✕</button>
+          </div>
+        `).join('') : '<p class="text-xs text-slate-400">No reminders for this date.</p>';
+        el.querySelectorAll('.cal-del').forEach(b => b.onclick = () => {
+          events[selectedDate].splice(Number(b.dataset.idx), 1);
+          store.set('calendar_events', events);
+          draw();
+        });
+      }
+
+      el.querySelector('#cal-prev').onclick = () => { cur.setMonth(cur.getMonth() - 1); draw(); };
+      el.querySelector('#cal-next').onclick = () => { cur.setMonth(cur.getMonth() + 1); draw(); };
+      el.querySelector('#cal-ev-add').onclick = () => {
+        const inp = el.querySelector('#cal-ev-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        if (!events[selectedDate]) events[selectedDate] = [];
+        events[selectedDate].push(val);
+        store.set('calendar_events', events);
+        inp.value = '';
+        showToast('Reminder saved!', 'success');
+        draw();
+      };
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 3: ALARM
+    // =========================================================================
+    function renderAlarm(el) {
+      let alarms = store.get('alarms', []);
+      el.innerHTML = `
+        <div class="max-w-xl mx-auto space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm text-center">
+            <p class="text-xs text-slate-400 uppercase font-semibold">Current Time</p>
+            <div id="alarm-live-clock" class="text-4xl font-extrabold my-2">--:--:--</div>
+            <div class="flex flex-col sm:flex-row gap-2 mt-4">
+              <input id="alarm-time" type="time" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+              <input id="alarm-label" type="text" placeholder="Label (e.g. Morning Walk)" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+              <button id="alarm-add" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Set Alarm</button>
+            </div>
+            <button onclick="playAlarmSound('Test Alarm Sound')" class="mt-3 text-xs text-indigo-600 dark:text-indigo-400 hover:underline">🔊 Test Alarm Sound</button>
+          </div>
+          <div id="alarm-list" class="space-y-2.5"></div>
+        </div>
+      `;
+
+      const updateClock = () => {
+        const c = el.querySelector('#alarm-live-clock');
+        if (c) c.textContent = new Date().toLocaleTimeString('en-IN', { hour12: true });
+      };
+      updateClock();
+      activeIntervals.push(setInterval(updateClock, 1000));
+
+      function draw() {
+        el.querySelector('#alarm-list').innerHTML = alarms.length ? alarms.map((a, i) => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div>
+              <div class="text-2xl font-extrabold">${a.time}</div>
+              <div class="text-xs text-slate-500">${escapeHTML(a.label || 'Alarm')}</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button data-i="${i}" class="al-toggle px-3 py-1.5 rounded-xl text-xs font-bold ${a.enabled ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}">${a.enabled ? 'ON' : 'OFF'}</button>
+              <button data-i="${i}" class="al-del p-2 rounded-xl text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950">🗑️</button>
+            </div>
+          </div>
+        `).join('') : '<p class="text-center text-sm text-slate-400 py-6">No alarms set yet.</p>';
+
+        el.querySelectorAll('.al-toggle').forEach(b => b.onclick = () => {
+          alarms[b.dataset.i].enabled = !alarms[b.dataset.i].enabled;
+          store.set('alarms', alarms); draw();
+        });
+        el.querySelectorAll('.al-del').forEach(b => b.onclick = () => {
+          alarms.splice(b.dataset.i, 1);
+          store.set('alarms', alarms); draw();
+        });
+      }
+
+      el.querySelector('#alarm-add').onclick = () => {
+        const t = el.querySelector('#alarm-time').value;
+        const l = el.querySelector('#alarm-label').value.trim();
+        if (!t) return showToast('Please select a time', 'error');
+        alarms.push({ time: t, label: l, enabled: true });
+        store.set('alarms', alarms);
+        el.querySelector('#alarm-label').value = '';
+        showToast('Alarm added for ' + t, 'success');
+        draw();
+      };
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 4: TIME ZONE (WORLD CLOCK + CONVERTER)
+    // =========================================================================
+    function renderTimeZone(el) {
+      const zones = [
+        { name: 'India (IST)', tz: 'Asia/Kolkata', flag: '🇮🇳' },
+        { name: 'Dubai (GST)', tz: 'Asia/Dubai', flag: '🇦🇪' },
+        { name: 'London (GMT/BST)', tz: 'Europe/London', flag: '🇬🇧' },
+        { name: 'New York (EST/EDT)', tz: 'America/New_York', flag: '🇺🇸' },
+        { name: 'Tokyo (JST)', tz: 'Asia/Tokyo', flag: '🇯🇵' },
+        { name: 'Sydney (AEST)', tz: 'Australia/Sydney', flag: '🇦🇺' }
+      ];
+
+      el.innerHTML = `
+        <div class="space-y-5">
+          <div id="tz-grid" class="grid sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+            <h3 class="font-bold mb-3">Quick Time Converter (From IST)</h3>
+            <div class="flex flex-col sm:flex-row gap-3 items-center">
+              <input id="tz-input" type="time" value="12:00" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-semibold" />
+              <select id="tz-target" class="flex-1 px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-medium">
+                ${zones.slice(1).map(z => `<option value="${z.tz}">${z.flag} ${z.name}</option>`).join('')}
+              </select>
+              <button id="tz-conv-btn" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Convert</button>
+            </div>
+            <div id="tz-conv-out" class="mt-3 text-sm font-bold text-indigo-600 dark:text-indigo-400"></div>
+          </div>
+        </div>
+      `;
+
+      const updateZones = () => {
+        const now = new Date();
+        const grid = el.querySelector('#tz-grid');
+        if (!grid) return;
+        grid.innerHTML = zones.map(z => {
+          const time = now.toLocaleTimeString('en-US', { timeZone: z.tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+          const date = now.toLocaleDateString('en-US', { timeZone: z.tz, weekday: 'short', month: 'short', day: 'numeric' });
+          return `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center gap-2 text-sm font-semibold text-slate-500"><span>${z.flag}</span><span>${z.name}</span></div>
+              <div class="text-2xl font-extrabold mt-1">${time}</div>
+              <div class="text-xs text-slate-400 mt-0.5">${date}</div>
+            </div>
+          `;
+        }).join('');
+      };
+      updateZones();
+      activeIntervals.push(setInterval(updateZones, 1000));
+
+      el.querySelector('#tz-conv-btn').onclick = () => {
+        const val = el.querySelector('#tz-input').value;
+        const target = el.querySelector('#tz-target').value;
+        if (!val) return;
+        const [h, m] = val.split(':').map(Number);
+        // Build IST date (UTC+5:30)
+        const now = new Date();
+        const utcMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), h - 5, m - 30);
+        const converted = new Date(utcMs).toLocaleTimeString('en-US', { timeZone: target, hour: '2-digit', minute: '2-digit', hour12: true });
+        el.querySelector('#tz-conv-out').textContent = `${val} IST  =  ${converted} (${target})`;
+      };
+    }
+
+    // =========================================================================
+    // TOOL 5: WATCH (ANALOG + DIGITAL + STOPWATCH + TIMER)
+    // =========================================================================
+    function renderWatch(el) {
+      el.innerHTML = `
+        <div class="grid md:grid-cols-3 gap-4">
+          <!-- Analog & Digital Clock -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 text-center flex flex-col items-center">
+            <h3 class="font-bold mb-3">Live Clock</h3>
+            <canvas id="analog-canvas" width="180" height="180" class="mb-3"></canvas>
+            <div id="watch-digital" class="text-2xl font-extrabold">--:--:--</div>
+          </div>
+
+          <!-- Stopwatch -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col">
+            <h3 class="font-bold mb-2 text-center">Stopwatch</h3>
+            <div id="sw-display" class="text-3xl font-mono font-extrabold text-center my-3">00:00.00</div>
+            <div class="flex justify-center gap-2 mb-3">
+              <button id="sw-start" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">Start</button>
+              <button id="sw-lap" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Lap</button>
+              <button id="sw-reset" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-xs font-bold">Reset</button>
+            </div>
+            <div id="sw-laps" class="flex-1 max-h-36 overflow-y-auto space-y-1 text-xs font-mono"></div>
+          </div>
+
+          <!-- Countdown Timer -->
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col items-center">
+            <h3 class="font-bold mb-2">Countdown Timer</h3>
+            <div id="tm-display" class="text-3xl font-mono font-extrabold my-3">00:00</div>
+            <div class="flex gap-2 mb-3 w-full">
+              <input id="tm-min" type="number" min="0" value="1" class="w-1/2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-sm font-bold" placeholder="Min" />
+              <input id="tm-sec" type="number" min="0" max="59" value="0" class="w-1/2 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-center text-sm font-bold" placeholder="Sec" />
+            </div>
+            <div class="flex gap-2">
+              <button id="tm-start" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Start</button>
+              <button id="tm-stop" class="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-bold">Stop</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Analog + Digital
+      const canvas = el.querySelector('#analog-canvas');
+      const ctx = canvas.getContext('2d');
+      function drawClock() {
+        const now = new Date();
+        const dig = el.querySelector('#watch-digital');
+        if (dig) dig.textContent = now.toLocaleTimeString('en-IN', { hour12: true });
+        const r = 80, cx = 90, cy = 90;
+        ctx.clearRect(0, 0, 180, 180);
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.strokeStyle = '#6366f1'; ctx.lineWidth = 4; ctx.stroke();
+        const sec = now.getSeconds(), min = now.getMinutes(), hr = now.getHours() % 12;
+        const hand = (ang, len, w, col) => {
+          ctx.beginPath(); ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ang - Math.PI/2) * len, cy + Math.sin(ang - Math.PI/2) * len);
+          ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.stroke();
+        };
+        hand((hr + min/60) * Math.PI/6, 44, 5, '#4f46e5');
+        hand((min + sec/60) * Math.PI/30, 60, 3.5, '#64748b');
+        hand(sec * Math.PI/30, 68, 2, '#f43f5e');
+        ctx.beginPath(); ctx.arc(cx, cy, 4, 0, Math.PI * 2); ctx.fillStyle = '#4f46e5'; ctx.fill();
+      }
+      drawClock();
+      activeIntervals.push(setInterval(drawClock, 1000));
+
+      // Stopwatch
+      let swMs = 0, swRunning = false, swInt = null, laps = [];
+      const fmtSw = ms => {
+        const m = String(Math.floor(ms / 60000)).padStart(2, '0');
+        const s = String(Math.floor((ms % 60000) / 1000)).padStart(2, '0');
+        const cs = String(Math.floor((ms % 1000) / 10)).padStart(2, '0');
+        return `${m}:${s}.${cs}`;
+      };
+      el.querySelector('#sw-start').onclick = (e) => {
+        if (swRunning) { clearInterval(swInt); swRunning = false; e.target.textContent = 'Start'; }
+        else {
+          swRunning = true; e.target.textContent = 'Pause';
+          swInt = setInterval(() => { swMs += 50; el.querySelector('#sw-display').textContent = fmtSw(swMs); }, 50);
+          activeIntervals.push(swInt);
+        }
+      };
+      el.querySelector('#sw-lap').onclick = () => {
+        if (!swMs) return;
+        laps.unshift(`Lap ${laps.length + 1}: ${fmtSw(swMs)}`);
+        el.querySelector('#sw-laps').innerHTML = laps.map(l => `<div class="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800">${l}</div>`).join('');
+      };
+      el.querySelector('#sw-reset').onclick = () => {
+        clearInterval(swInt); swRunning = false; swMs = 0; laps = [];
+        el.querySelector('#sw-start').textContent = 'Start';
+        el.querySelector('#sw-display').textContent = '00:00.00';
+        el.querySelector('#sw-laps').innerHTML = '';
+      };
+
+      // Timer
+      let tmSec = 0, tmInt = null;
+      const drawTm = () => {
+        const m = String(Math.floor(tmSec / 60)).padStart(2, '0');
+        const s = String(tmSec % 60).padStart(2, '0');
+        el.querySelector('#tm-display').textContent = `${m}:${s}`;
+      };
+      el.querySelector('#tm-start').onclick = () => {
+        clearInterval(tmInt);
+        tmSec = (Number(el.querySelector('#tm-min').value) || 0) * 60 + (Number(el.querySelector('#tm-sec').value) || 0);
+        if (tmSec <= 0) return;
+        drawTm();
+        tmInt = setInterval(() => {
+          tmSec--;
+          drawTm();
+          if (tmSec <= 0) { clearInterval(tmInt); playAlarmSound('Countdown Timer Finished!'); }
+        }, 1000);
+        activeIntervals.push(tmInt);
+      };
+      el.querySelector('#tm-stop').onclick = () => { clearInterval(tmInt); };
+    }
+
+    // =========================================================================
+    // TOOL 6: NOTEBOOK
+    // =========================================================================
+    function renderNotebook(el) {
+      let notes = store.get('notes', []);
+      let editId = null;
+
+      el.innerHTML = `
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-3">
+            <h3 class="font-bold">Write Note</h3>
+            <input id="nb-title" type="text" placeholder="Note title..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold" />
+            <textarea id="nb-body" rows="6" placeholder="Write your thoughts here..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm"></textarea>
+            <div class="flex gap-2">
+              <button id="nb-save" class="flex-1 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Save Note</button>
+              <button id="nb-clear" class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-semibold">Clear</button>
+            </div>
+          </div>
+          <div class="md:col-span-2 bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 flex flex-col">
+            <input id="nb-search" type="text" placeholder="Search notes..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm mb-3" />
+            <div id="nb-list" class="grid sm:grid-cols-2 gap-3 max-h-[420px] overflow-y-auto"></div>
+          </div>
+        </div>
+      `;
+
+      function draw(q = '') {
+        const list = notes.filter(n => n.title.toLowerCase().includes(q) || n.body.toLowerCase().includes(q));
+        el.querySelector('#nb-list').innerHTML = list.length ? list.map(n => `
+          <div class="p-4 rounded-2xl bg-amber-50/70 dark:bg-slate-800/80 border border-amber-200/60 dark:border-slate-700 flex flex-col justify-between gap-2">
+            <div>
+              <h4 class="font-bold text-sm">${escapeHTML(n.title)}</h4>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1 whitespace-pre-wrap">${escapeHTML(n.body)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-amber-200/50 dark:border-slate-700 text-[11px] text-slate-400">
+              <span>${n.date}</span>
+              <div class="flex gap-2">
+                <button data-id="${n.id}" class="nb-edit text-indigo-600 font-semibold">Edit</button>
+                <button data-id="${n.id}" class="nb-del text-rose-500 font-semibold">Delete</button>
+              </div>
+            </div>
+          </div>
+        `).join('') : '<p class="text-sm text-slate-400 col-span-2 text-center py-8">No notes found.</p>';
+
+        el.querySelectorAll('.nb-edit').forEach(b => b.onclick = () => {
+          const n = notes.find(x => x.id == b.dataset.id);
+          if (!n) return;
+          editId = n.id;
+          el.querySelector('#nb-title').value = n.title;
+          el.querySelector('#nb-body').value = n.body;
+        });
+        el.querySelectorAll('.nb-del').forEach(b => b.onclick = () => {
+          notes = notes.filter(x => x.id != b.dataset.id);
+          store.set('notes', notes);
+          draw(el.querySelector('#nb-search').value.toLowerCase());
+        });
+      }
+
+      el.querySelector('#nb-save').onclick = () => {
+        const title = el.querySelector('#nb-title').value.trim() || 'Untitled Note';
+        const body = el.querySelector('#nb-body').value.trim();
+        if (!body) return showToast('Write something first', 'error');
+        if (editId) {
+          const n = notes.find(x => x.id === editId);
+          if (n) { n.title = title; n.body = body; n.date = new Date().toLocaleDateString('en-IN'); }
+          editId = null;
+        } else {
+          notes.unshift({ id: Date.now(), title, body, date: new Date().toLocaleDateString('en-IN') });
+        }
+        store.set('notes', notes);
+        el.querySelector('#nb-title').value = '';
+        el.querySelector('#nb-body').value = '';
+        showToast('Note saved!', 'success');
+        draw();
+      };
+      el.querySelector('#nb-clear').onclick = () => { editId = null; el.querySelector('#nb-title').value = ''; el.querySelector('#nb-body').value = ''; };
+      el.querySelector('#nb-search').oninput = e => draw(e.target.value.toLowerCase());
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 7: LIBRARY (FILE ADD)
+    // =========================================================================
+    function renderLibrary(el) {
+      let books = store.get('library_books', [
+        { id: 1, title: 'Atomic Habits', category: 'Self-Help', status: 'Reading', file: 'Book Entry' },
+        { id: 2, title: 'India 2026 Yearbook.pdf', category: 'Education', status: 'To Read', file: 'PDF' }
+      ]);
+
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 grid sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <input id="lib-title" type="text" placeholder="Book / Document Title" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            <select id="lib-cat" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm">
+              <option>Education</option><option>Self-Help</option><option>Fiction</option><option>Tech</option><option>Documents</option>
+            </select>
+            <input id="lib-file" type="file" accept=".pdf,.txt,.doc,.docx" class="text-xs self-center" />
+            <button id="lib-add" class="py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-sm">+ Add to Library</button>
+          </div>
+          <div id="lib-list" class="grid sm:grid-cols-2 md:grid-cols-3 gap-3.5"></div>
+        </div>
+      `;
+
+      function draw() {
+        el.querySelector('#lib-list').innerHTML = books.length ? books.map((b, i) => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300">${escapeHTML(b.category)}</span>
+              <h4 class="font-bold mt-2">${escapeHTML(b.title)}</h4>
+              <p class="text-xs text-slate-400 mt-0.5">Type: ${escapeHTML(b.file)}</p>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+              <button data-i="${i}" class="lib-stat text-xs font-bold px-2.5 py-1 rounded-lg ${b.status === 'Completed' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${b.status}</button>
+              <button data-i="${i}" class="lib-del text-xs text-rose-500 font-semibold">Remove</button>
+            </div>
+          </div>
+        `).join('') : '<p class="text-sm text-slate-400">Your library is empty.</p>';
+
+        el.querySelectorAll('.lib-stat').forEach(btn => btn.onclick = () => {
+          const states = ['To Read', 'Reading', 'Completed'];
+          const b = books[btn.dataset.i];
+          b.status = states[(states.indexOf(b.status) + 1) % states.length];
+          store.set('library_books', books); draw();
+        });
+        el.querySelectorAll('.lib-del').forEach(btn => btn.onclick = () => {
+          books.splice(btn.dataset.i, 1); store.set('library_books', books); draw();
+        });
+      }
+
+      el.querySelector('#lib-add').onclick = () => {
+        const f = el.querySelector('#lib-file').files[0];
+        const title = el.querySelector('#lib-title').value.trim() || (f ? f.name : '');
+        const category = el.querySelector('#lib-cat').value;
+        if (!title) return showToast('Enter a title or pick a file', 'error');
+        const fileType = f ? (f.name.split('.').pop().toUpperCase()) : 'Book Entry';
+        books.unshift({ id: Date.now(), title, category, status: 'To Read', file: fileType });
+        store.set('library_books', books);
+        if (f) addToFileManager({ name: f.name, type: fileType, size: (f.size / 1024).toFixed(1) + ' KB', source: 'Library' });
+        el.querySelector('#lib-title').value = '';
+        el.querySelector('#lib-file').value = '';
+        showToast('Added to Library!', 'success');
+        draw();
+      };
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 8: FILE MANAGER
+    // =========================================================================
+    function renderFileManager(el) {
+      let files = store.get('files', [
+        { id: 1, name: 'Welcome_Guide.txt', type: 'TXT', size: '2.4 KB', date: 'Today', source: 'System' }
+      ]);
+
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row gap-3 items-center justify-between">
+            <input id="fm-search" type="text" placeholder="Search files..." class="w-full sm:w-64 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            <label class="cursor-pointer px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">
+              + Upload File
+              <input id="fm-upload" type="file" class="hidden" multiple />
+            </label>
+          </div>
+          <div id="fm-list" class="space-y-2.5"></div>
+        </div>
+      `;
+
+      function draw(q = '') {
+        const list = files.filter(f => f.name.toLowerCase().includes(q) || f.type.toLowerCase().includes(q));
+        el.querySelector('#fm-list').innerHTML = list.length ? list.map(f => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-10 h-10 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-300 flex items-center justify-center font-bold text-xs flex-shrink-0">${escapeHTML(f.type.slice(0,4))}</div>
+              <div class="truncate">
+                <div class="font-semibold text-sm truncate">${escapeHTML(f.name)}</div>
+                <div class="text-xs text-slate-400">${f.size} • ${f.source} • ${f.date}</div>
+              </div>
+            </div>
+            <button data-id="${f.id}" class="fm-del text-rose-500 text-xs font-bold px-3 py-1.5 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950">Delete</button>
+          </div>
+        `).join('') : '<p class="text-center text-sm text-slate-400 py-8">No files saved.</p>';
+
+        el.querySelectorAll('.fm-del').forEach(b => b.onclick = () => {
+          files = files.filter(x => x.id != b.dataset.id);
+          store.set('files', files);
+          draw(el.querySelector('#fm-search').value.toLowerCase());
+        });
+      }
+
+      el.querySelector('#fm-upload').onchange = (e) => {
+        Array.from(e.target.files).forEach(f => {
+          files.unshift({
+            id: Date.now() + Math.random(),
+            name: f.name,
+            type: (f.name.split('.').pop() || 'FILE').toUpperCase(),
+            size: (f.size / 1024).toFixed(1) + ' KB',
+            date: new Date().toLocaleDateString('en-IN'),
+            source: 'Upload'
+          });
+        });
+        store.set('files', files);
+        showToast('File(s) added!', 'success');
+        draw();
+      };
+      el.querySelector('#fm-search').oninput = e => draw(e.target.value.toLowerCase());
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 9: DIGITAL ACCOUNT (HISAAB / CREDIT-DEBIT LEDGER)
+    // =========================================================================
+    function renderAccount(el) {
+      let txns = store.get('hisaab_txns', []);
+
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="grid grid-cols-3 gap-3">
+            <div class="bg-emerald-50 dark:bg-emerald-950/40 rounded-2xl p-4 border border-emerald-200 dark:border-emerald-900">
+              <div class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">Total Credit (+)</div>
+              <div id="acc-in" class="text-xl font-extrabold text-emerald-600 mt-1">₹0</div>
+            </div>
+            <div class="bg-rose-50 dark:bg-rose-950/40 rounded-2xl p-4 border border-rose-200 dark:border-rose-900">
+              <div class="text-xs text-rose-700 dark:text-rose-300 font-semibold">Total Debit (-)</div>
+              <div id="acc-out" class="text-xl font-extrabold text-rose-600 mt-1">₹0</div>
+            </div>
+            <div class="bg-indigo-50 dark:bg-indigo-950/40 rounded-2xl p-4 border border-indigo-200 dark:border-indigo-900">
+              <div class="text-xs text-indigo-700 dark:text-indigo-300 font-semibold">Net Balance</div>
+              <div id="acc-bal" class="text-xl font-extrabold text-indigo-600 mt-1">₹0</div>
+            </div>
+          </div>
+
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 grid sm:grid-cols-4 gap-2.5">
+            <input id="acc-party" type="text" placeholder="Party / Note" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            <input id="acc-amt" type="number" placeholder="Amount (₹)" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+            <select id="acc-type" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-semibold">
+              <option value="credit">Credit (+ Received)</option>
+              <option value="debit">Debit (- Paid)</option>
+            </select>
+            <button id="acc-add" class="py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Add Entry</button>
+          </div>
+
+          <div id="acc-list" class="space-y-2"></div>
+        </div>
+      `;
+
+      function draw() {
+        let cr = 0, dr = 0;
+        txns.forEach(t => { if (t.type === 'credit') cr += t.amount; else dr += t.amount; });
+        el.querySelector('#acc-in').textContent = '₹' + cr.toLocaleString('en-IN');
+        el.querySelector('#acc-out').textContent = '₹' + dr.toLocaleString('en-IN');
+        el.querySelector('#acc-bal').textContent = '₹' + (cr - dr).toLocaleString('en-IN');
+
+        el.querySelector('#acc-list').innerHTML = txns.length ? txns.map((t, i) => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sm">${escapeHTML(t.party)}</div>
+              <div class="text-xs text-slate-400">${t.date}</div>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="font-extrabold ${t.type === 'credit' ? 'text-emerald-600' : 'text-rose-600'}">${t.type === 'credit' ? '+' : '-'}₹${t.amount.toLocaleString('en-IN')}</span>
+              <button data-i="${i}" class="acc-del text-slate-400 hover:text-rose-500 text-xs">✕</button>
+            </div>
+          </div>
+        `).join('') : '<p class="text-center text-sm text-slate-400 py-6">No transactions yet.</p>';
+
+        el.querySelectorAll('.acc-del').forEach(b => b.onclick = () => {
+          txns.splice(b.dataset.i, 1); store.set('hisaab_txns', txns); draw();
+        });
+      }
+
+      el.querySelector('#acc-add').onclick = () => {
+        const party = el.querySelector('#acc-party').value.trim();
+        const amount = Number(el.querySelector('#acc-amt').value);
+        const type = el.querySelector('#acc-type').value;
+        if (!party || !amount || amount <= 0) return showToast('Enter valid party & amount', 'error');
+        txns.unshift({ party, amount, type, date: new Date().toLocaleDateString('en-IN') });
+        store.set('hisaab_txns', txns);
+        el.querySelector('#acc-party').value = '';
+        el.querySelector('#acc-amt').value = '';
+        showToast('Transaction added!', 'success');
+        draw();
+      };
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 10: DIGITAL LOCKER ROOM (4-DIGIT PIN VAULT)
+    // =========================================================================
+    function renderLocker(el) {
+      let pin = store.get('locker_pin', '1234');
+      let items = store.get('locker_items', []);
+      let unlocked = false;
+
+      function drawLockScreen() {
+        el.innerHTML = `
+          <div class="max-w-sm mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 text-center shadow-sm">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-900 dark:bg-indigo-600 text-white flex items-center justify-center text-3xl mb-3">🔐</div>
+            <h3 class="font-bold text-lg">Digital Locker Room</h3>
+            <p class="text-xs text-slate-500 mb-4">Enter 4-digit PIN (Default: 1234)</p>
+            <input id="lk-pin-in" type="password" maxlength="4" placeholder="••••" class="w-40 text-center tracking-[0.5em] text-2xl font-bold px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 mb-4" />
+            <button id="lk-unlock" class="w-full py-3 rounded-2xl bg-indigo-600 text-white font-semibold">Unlock Vault</button>
+          </div>
+        `;
+        el.querySelector('#lk-unlock').onclick = () => {
+          if (el.querySelector('#lk-pin-in').value === pin) {
+            unlocked = true; drawVault();
+          } else {
+            showToast('Incorrect PIN!', 'error');
+          }
+        };
+      }
+
+      function drawVault() {
+        el.innerHTML = `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+              <span class="font-bold text-sm text-emerald-600">🔓 Vault Unlocked</span>
+              <div class="flex items-center gap-2">
+                <input id="lk-new-pin" type="password" maxlength="4" placeholder="New 4-digit PIN" class="w-36 px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs" />
+                <button id="lk-chg-pin" class="px-3 py-1.5 rounded-xl bg-slate-800 text-white text-xs font-semibold">Change PIN</button>
+                <button id="lk-lock" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-semibold">Lock</button>
+              </div>
+            </div>
+            <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 grid sm:grid-cols-3 gap-2.5">
+              <input id="lk-title" type="text" placeholder="Title (e.g. PAN / Aadhaar / Wi-Fi)" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+              <input id="lk-val" type="text" placeholder="Secret ID / Number / Note" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm" />
+              <button id="lk-add" class="py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm">Save Securely</button>
+            </div>
+            <div id="lk-list" class="space-y-2.5"></div>
+          </div>
+        `;
+        const drawList = () => {
+          el.querySelector('#lk-list').innerHTML = items.length ? items.map((it, i) => `
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-indigo-600">${escapeHTML(it.title)}</div>
+                <div class="font-mono font-semibold text-sm mt-0.5">${escapeHTML(it.val)}</div>
+              </div>
+              <div class="flex gap-2">
+                <button onclick="copyText('${escapeHTML(it.val)}')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800">Copy</button>
+                <button data-i="${i}" class="lk-del text-xs text-rose-500 font-bold px-2">Delete</button>
+              </div>
+            </div>
+          `).join('') : '<p class="text-center text-sm text-slate-400 py-6">Locker is empty.</p>';
+          el.querySelectorAll('.lk-del').forEach(b => b.onclick = () => { items.splice(b.dataset.i, 1); store.set('locker_items', items); drawList(); });
+        };
+        drawList();
+        el.querySelector('#lk-add').onclick = () => {
+          const title = el.querySelector('#lk-title').value.trim();
+          const val = el.querySelector('#lk-val').value.trim();
+          if (!title || !val) return showToast('Fill both fields', 'error');
+          items.unshift({ title, val }); store.set('locker_items', items);
+          el.querySelector('#lk-title').value = ''; el.querySelector('#lk-val').value = '';
+          showToast('Saved in Locker!', 'success'); drawList();
+        };
+        el.querySelector('#lk-chg-pin').onclick = () => {
+          const np = el.querySelector('#lk-new-pin').value.trim();
+          if (!/^\d{4}$/.test(np)) return showToast('PIN must be 4 digits', 'error');
+          pin = np; store.set('locker_pin', pin);
+          el.querySelector('#lk-new-pin').value = '';
+          showToast('PIN updated!', 'success');
+        };
+        el.querySelector('#lk-lock').onclick = () => { unlocked = false; drawLockScreen(); };
+      }
+
+      drawLockScreen();
+    }
+
+    // =========================================================================
+    // TOOL 11: AUDIO RECORDER
+    // =========================================================================
+    function renderAudioRecorder(el) {
+      let mediaRecorder = null, chunks = [], timerInt = null, sec = 0;
+
+      el.innerHTML = `
+        <div class="max-w-lg mx-auto bg-white dark:bg-slate-900 rounded-3xl p-6 border border-slate-200 dark:border-slate-800 text-center space-y-4">
+          <div class="w-20 h-20 mx-auto rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-600 flex items-center justify-center text-4xl">🎙️</div>
+          <div id="aud-timer" class="text-3xl font-mono font-extrabold">00:00</div>
+          <p id="aud-status" class="text-xs text-slate-500">Tap Start to record voice memo</p>
+          <div class="flex justify-center gap-3">
+            <button id="aud-start" class="px-6 py-3 rounded-2xl bg-rose-600 text-white font-semibold">Start Recording</button>
+            <button id="aud-stop" disabled class="px-6 py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 font-semibold disabled:opacity-40">Stop</button>
+          </div>
+          <div id="aud-output" class="pt-4 space-y-3"></div>
+        </div>
+      `;
+
+      el.querySelector('#aud-start').onclick = async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return showToast('Microphone not supported in this browser.', 'error');
+        }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          activeStreams.push(stream);
+          mediaRecorder = new MediaRecorder(stream);
+          chunks = []; sec = 0;
+          mediaRecorder.ondataavailable = e => chunks.push(e.data);
+          mediaRecorder.onstop = () => {
+            const blob = new Blob(chunks, { type: 'audio/webm' });
+            const url = URL.createObjectURL(blob);
+            el.querySelector('#aud-output').innerHTML = `
+              <audio controls src="${url}" class="w-full"></audio>
+              <a href="${url}" download="OneClick-Audio-${Date.now()}.webm" class="inline-block px-5 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Download Audio</a>
+            `;
+            addToFileManager({ name: `VoiceMemo_${Date.now()}.webm`, type: 'AUDIO', size: (blob.size/1024).toFixed(1)+' KB', source: 'Audio Recorder' });
+            stream.getTracks().forEach(t => t.stop());
+          };
+          mediaRecorder.start();
+          el.querySelector('#aud-start').disabled = true;
+          el.querySelector('#aud-stop').disabled = false;
+          el.querySelector('#aud-status').textContent = 'Recording in progress...';
+          timerInt = setInterval(() => {
+            sec++;
+            el.querySelector('#aud-timer').textContent = String(Math.floor(sec/60)).padStart(2,'0') + ':' + String(sec%60).padStart(2,'0');
+          }, 1000);
+          activeIntervals.push(timerInt);
+        } catch (err) {
+          el.querySelector('#aud-status').textContent = 'Microphone permission denied or unavailable.';
+          showToast('Microphone access unavailable', 'error');
+        }
+      };
+
+      el.querySelector('#aud-stop').onclick = () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        clearInterval(timerInt);
+        el.querySelector('#aud-start').disabled = false;
+        el.querySelector('#aud-stop').disabled = true;
+        el.querySelector('#aud-status').textContent = 'Recording saved!';
+      };
+    }
+
+    // =========================================================================
+    // TOOL 12: VIDEO RECORDER
+    // =========================================================================
+    function renderVideoRecorder(el) {
+      let mediaRecorder = null, chunks = [], stream = null;
+
+      el.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-4 text-center">
+          <video id="vid-preview" autoplay muted playsinline class="w-full rounded-2xl bg-slate-950 aspect-video object-cover"></video>
+          <p id="vid-status" class="text-xs text-slate-500">Click Enable Camera to start preview</p>
+          <div class="flex flex-wrap justify-center gap-2.5">
+            <button id="vid-cam" class="px-4 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold">Enable Camera</button>
+            <button id="vid-rec" disabled class="px-4 py-2.5 rounded-xl bg-rose-600 text-white text-sm font-semibold disabled:opacity-40">Start Record</button>
+            <button id="vid-stop" disabled class="px-4 py-2.5 rounded-xl bg-slate-200 dark:bg-slate-800 text-sm font-semibold disabled:opacity-40">Stop</button>
+          </div>
+          <div id="vid-output" class="space-y-3"></div>
+        </div>
+      `;
+
+      el.querySelector('#vid-cam').onclick = async () => {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return showToast('Camera not supported in this browser.', 'error');
+        }
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+          activeStreams.push(stream);
+          el.querySelector('#vid-preview').srcObject = stream;
+          el.querySelector('#vid-rec').disabled = false;
+          el.querySelector('#vid-status').textContent = 'Camera ready!';
+        } catch (e) {
+          el.querySelector('#vid-status').textContent = 'Camera permission denied or no camera found.';
+          showToast('Camera unavailable', 'error');
+        }
+      };
+
+      el.querySelector('#vid-rec').onclick = () => {
+        if (!stream) return;
+        chunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => chunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          const blob = new Blob(chunks, { type: 'video/webm' });
+          const url = URL.createObjectURL(blob);
+          el.querySelector('#vid-output').innerHTML = `
+            <video controls src="${url}" class="w-full rounded-2xl"></video>
+            <a href="${url}" download="OneClick-Video-${Date.now()}.webm" class="inline-block px-5 py-2 rounded-xl bg-emerald-600 text-white text-sm font-semibold">Download Video</a>
+          `;
+          addToFileManager({ name: `Video_${Date.now()}.webm`, type: 'VIDEO', size: (blob.size/1024).toFixed(1)+' KB', source: 'Video Recorder' });
+        };
+        mediaRecorder.start();
+        el.querySelector('#vid-rec').disabled = true;
+        el.querySelector('#vid-stop').disabled = false;
+        el.querySelector('#vid-status').textContent = 'Recording video...';
+      };
+
+      el.querySelector('#vid-stop').onclick = () => {
+        if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+        el.querySelector('#vid-rec').disabled = false;
+        el.querySelector('#vid-stop').disabled = true;
+        el.querySelector('#vid-status').textContent = 'Recording complete!';
+      };
+    }
+
+    // =========================================================================
+    // TOOL 13: IMAGE COMPRESSOR
+    // =========================================================================
+    function renderCompressor(el) {
+      let origImg = null, origSize = 0, compressedUrl = '';
+
+      el.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <label class="block p-6 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-center cursor-pointer hover:border-indigo-500 transition">
+            <div class="text-3xl mb-1">🗜️</div>
+            <div class="text-sm font-semibold">Upload Image to Compress</div>
+            <input id="cmp-file" type="file" accept="image/*" class="hidden" />
+          </label>
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span>Quality</span><span id="cmp-q-val">70%</span>
+            </div>
+            <input id="cmp-q" type="range" min="10" max="95" value="70" class="w-full accent-indigo-600" />
+          </div>
+          <div id="cmp-stats" class="hidden grid grid-cols-2 gap-3 text-center text-sm">
+            <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800"><div class="text-xs text-slate-400">Original</div><div id="cmp-orig" class="font-bold"></div></div>
+            <div class="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40"><div class="text-xs text-emerald-600">Compressed</div><div id="cmp-new" class="font-bold text-emerald-600"></div></div>
+          </div>
+          <img id="cmp-preview" class="hidden w-full rounded-2xl max-h-64 object-contain bg-slate-100 dark:bg-slate-950" />
+          <a id="cmp-dl" class="hidden block text-center w-full py-3 rounded-2xl bg-indigo-600 text-white font-semibold text-sm">Download Compressed Image</a>
+        </div>
+      `;
+
+      function compress() {
+        if (!origImg) return;
+        const q = Number(el.querySelector('#cmp-q').value) / 100;
+        const canvas = document.createElement('canvas');
+        canvas.width = origImg.width; canvas.height = origImg.height;
+        canvas.getContext('2d').drawImage(origImg, 0, 0);
+        canvas.toBlob(blob => {
+          if (!blob) return;
+          if (compressedUrl) URL.revokeObjectURL(compressedUrl);
+          compressedUrl = URL.createObjectURL(blob);
+          el.querySelector('#cmp-stats').classList.remove('hidden');
+          el.querySelector('#cmp-orig').textContent = (origSize / 1024).toFixed(1) + ' KB';
+          el.querySelector('#cmp-new').textContent = (blob.size / 1024).toFixed(1) + ' KB';
+          const prev = el.querySelector('#cmp-preview');
+          prev.src = compressedUrl; prev.classList.remove('hidden');
+          const dl = el.querySelector('#cmp-dl');
+          dl.href = compressedUrl; dl.download = `compressed_${Date.now()}.jpg`;
+          dl.classList.remove('hidden');
+        }, 'image/jpeg', q);
+      }
+
+      el.querySelector('#cmp-file').onchange = e => {
+        const f = e.target.files[0]; if (!f) return;
+        origSize = f.size;
+        const img = new Image();
+        img.onload = () => { origImg = img; compress(); };
+        img.src = URL.createObjectURL(f);
+      };
+      el.querySelector('#cmp-q').oninput = e => {
+        el.querySelector('#cmp-q-val').textContent = e.target.value + '%';
+        compress();
+      };
+    }
+
+    // =========================================================================
+    // TOOL 14: DOCUMENT SCANNER
+    // =========================================================================
+    function renderScanner(el) {
+      let img = null, filter = 'original', angle = 0;
+
+      el.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <label class="block p-5 border-2 border-dashed border-slate-300 dark:border-slate-700 rounded-2xl text-center cursor-pointer hover:border-indigo-500">
+            <div class="text-2xl mb-1">📄</div>
+            <div class="text-sm font-semibold">Upload or Capture Document Photo</div>
+            <input id="scn-file" type="file" accept="image/*" capture="environment" class="hidden" />
+          </label>
+          <div class="flex flex-wrap gap-2 justify-center">
+            <button data-f="original" class="scn-f px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold">Original</button>
+            <button data-f="bw" class="scn-f px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">B&W Document</button>
+            <button data-f="contrast" class="scn-f px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold">Enhanced Contrast</button>
+            <button id="scn-rot" class="px-3 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 text-xs font-semibold">↻ Rotate 90°</button>
+          </div>
+          <canvas id="scn-canvas" class="w-full rounded-2xl bg-slate-100 dark:bg-slate-950 max-h-80 object-contain"></canvas>
+          <button id="scn-dl" class="w-full py-3 rounded-2xl bg-emerald-600 text-white font-semibold text-sm">Download Scanned Document</button>
+        </div>
+      `;
+
+      const canvas = el.querySelector('#scn-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function renderCanvas() {
+        if (!img) return;
+        const rot90 = angle % 180 !== 0;
+        canvas.width = rot90 ? img.height : img.width;
+        canvas.height = rot90 ? img.width : img.height;
+        ctx.save();
+        ctx.translate(canvas.width / 2, canvas.height / 2);
+        ctx.rotate(angle * Math.PI / 180);
+        if (filter === 'bw') ctx.filter = 'grayscale(100%) contrast(180%) brightness(110%)';
+        else if (filter === 'contrast') ctx.filter = 'contrast(145%) saturate(115%) brightness(105%)';
+        else ctx.filter = 'none';
+        ctx.drawImage(img, -img.width / 2, -img.height / 2);
+        ctx.restore();
+      }
+
+      el.querySelector('#scn-file').onchange = e => {
+        const f = e.target.files[0]; if (!f) return;
+        const i = new Image();
+        i.onload = () => { img = i; angle = 0; renderCanvas(); };
+        i.src = URL.createObjectURL(f);
+      };
+      el.querySelectorAll('.scn-f').forEach(b => b.onclick = () => {
+        filter = b.dataset.f;
+        el.querySelectorAll('.scn-f').forEach(x => x.className = 'scn-f px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-semibold');
+        b.className = 'scn-f px-3 py-1.5 rounded-xl bg-indigo-600 text-white text-xs font-semibold';
+        renderCanvas();
+      });
+      el.querySelector('#scn-rot').onclick = () => { angle = (angle + 90) % 360; renderCanvas(); };
+      el.querySelector('#scn-dl').onclick = () => {
+        if (!img) return showToast('Upload a photo first', 'error');
+        const a = document.createElement('a');
+        a.download = `OneClick-Scan-${Date.now()}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+        showToast('Scanned document downloaded!', 'success');
+      };
+    }
+
+    // =========================================================================
+    // TOOL 15: NEWSPAPER (EN & HINDI + BOOKMARKS)
+    // =========================================================================
+    function renderNewspaper(el) {
+      const articles = [
+        { id: 1, cat: 'Top News', title: 'India Launches Next-Gen Digital Public Infrastructure Hub', hi: 'भारत ने अगली पीढ़ी का डिजिटल पब्लिक इंफ्रास्ट्रक्चर हब लॉन्च किया', body: 'New initiatives aim to connect rural entrepreneurs with instant digital tools, cloud lockers, and vernacular AI assistants across all states.' },
+        { id: 2, cat: 'India', title: 'Ahmedabad & Mumbai High-Speed Rail Corridor Completes Key Trial', hi: 'अहमदाबाद-मुंबई हाई-स्पीड रेल कॉरिडोर का महत्वपूर्ण ट्रायल सफल', body: 'Engineers confirmed smooth operations during the latest high-speed test run, cutting travel time dramatically between Gujarat and Maharashtra.' },
+        { id: 3, cat: 'Business', title: 'UPI Crosses New Monthly Milestone with Global Merchant Expansion', hi: 'यूपीआई ने वैश्विक मर्चेंट विस्तार के साथ नया मासिक रिकॉर्ड बनाया', body: 'Digital payments continue to surge as small businesses adopt instant QR settlements and zero-fee accounting ledgers.' },
+        { id: 4, cat: 'Tech', title: 'On-Device AI Makes Smartphones Faster & More Private', hi: 'ऑन-डिवाइस एआई से स्मार्टफोन हुए और तेज व सुरक्षित', body: 'Modern web and mobile apps now run translation, document scanning, and image compression directly on the user device without uploading private data.' },
+        { id: 5, cat: 'Sports', title: 'Team India Prepares for Thrilling Home Test & T20 Season', hi: 'टीम इंडिया रोमांचक घरेलू टेस्ट और टी20 सीजन के लिए तैयार', body: 'Young batters and pace bowlers impressed in practice nets ahead of the upcoming international series.' }
+      ];
+      let bookmarks = store.get('news_bookmarks', []);
+      let activeCat = 'All';
+
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            ${['All','Top News','India','Business','Tech','Sports','Saved'].map(c => `<button data-c="${c}" class="nw-cat px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap ${c==='All'?'bg-indigo-600 text-white':'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${c}</button>`).join('')}
+          </div>
+          <div id="nw-list" class="space-y-3"></div>
+        </div>
+      `;
+
+      function draw() {
+        const list = activeCat === 'All' ? articles : activeCat === 'Saved' ? articles.filter(a => bookmarks.includes(a.id)) : articles.filter(a => a.cat === activeCat);
+        el.querySelector('#nw-list').innerHTML = list.length ? list.map(a => {
+          const isBm = bookmarks.includes(a.id);
+          return `
+            <article class="bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-orange-100 dark:bg-orange-950 text-orange-700 dark:text-orange-300">${a.cat}</span>
+                <button data-id="${a.id}" class="nw-bm text-sm">${isBm ? '🔖 Saved' : '📑 Save'}</button>
+              </div>
+              <h3 class="font-extrabold text-base sm:text-lg leading-snug">${a.title}</h3>
+              <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-1">${a.hi}</p>
+              <p class="text-sm text-slate-600 dark:text-slate-300 mt-2 leading-relaxed">${a.body}</p>
+            </article>
+          `;
+        }).join('') : '<p class="text-center text-sm text-slate-400 py-8">No articles in this category.</p>';
+
+        el.querySelectorAll('.nw-bm').forEach(b => b.onclick = () => {
+          const id = Number(b.dataset.id);
+          if (bookmarks.includes(id)) bookmarks = bookmarks.filter(x => x !== id);
+          else bookmarks.push(id);
+          store.set('news_bookmarks', bookmarks);
+          draw();
+        });
+      }
+
+      el.querySelectorAll('.nw-cat').forEach(b => b.onclick = () => {
+        activeCat = b.dataset.c;
+        el.querySelectorAll('.nw-cat').forEach(x => x.className = 'nw-cat px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800');
+        b.className = 'nw-cat px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap bg-indigo-600 text-white';
+        draw();
+      });
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 16: SPORT LIVE SCORE (CRICKET, FOOTBALL, KABADDI)
+    // =========================================================================
+    function renderSports(el) {
+      let tab = 'cricket';
+      const state = {
+        cricket: { teamA: 'INDIA', teamB: 'AUSTRALIA', runs: 168, wkts: 3, balls: 104, last: 'FOUR! Virat drives through covers!' },
+        football: { teamA: 'MUMBAI CITY', teamB: 'MOHUN BAGAN', sA: 2, sB: 1, min: 74, last: 'Corner kick cleared by defense.' },
+        kabaddi: { teamA: 'GUJARAT GIANTS', teamB: 'PUNERI PALTAN', sA: 31, sB: 28, min: 34, last: 'Super Raid! +3 points to Gujarat!' }
+      };
+
+      el.innerHTML = `
+        <div class="max-w-xl mx-auto space-y-4">
+          <div class="flex gap-2 justify-center">
+            ${[['cricket','🏏 Cricket'],['football','⚽ Football'],['kabaddi','🤼 Kabaddi']].map(([k,lbl]) => `
+              <button data-t="${k}" class="sp-tab px-4 py-2 rounded-2xl text-xs font-bold ${k==='cricket'?'bg-emerald-600 text-white':'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800'}">${lbl}</button>
+            `).join('')}
+          </div>
+          <div id="sp-board" class="bg-gradient-to-br from-slate-900 to-indigo-950 text-white rounded-3xl p-6 shadow-xl text-center space-y-3"></div>
+          <button id="sp-sim" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-500/20">⚡ Simulate Next Ball / Update</button>
+        </div>
+      `;
+
+      function draw() {
+        const b = el.querySelector('#sp-board');
+        if (tab === 'cricket') {
+          const c = state.cricket;
+          const ov = `${Math.floor(c.balls/6)}.${c.balls%6}`;
+          b.innerHTML = `
+            <span class="inline-flex items-center gap-1.5 text-xs font-bold text-rose-400">● LIVE T20 INTERNATIONAL</span>
+            <div class="text-sm text-slate-300 font-semibold">${c.teamA} vs ${c.teamB}</div>
+            <div class="text-5xl font-extrabold tracking-tight">${c.runs}/${c.wkts}</div>
+            <div class="text-sm text-emerald-400 font-semibold">Overs: ${ov} / 20.0</div>
+            <div class="p-3 rounded-2xl bg-white/10 text-xs font-medium">${c.last}</div>
+          `;
+        } else if (tab === 'football') {
+          const f = state.football;
+          b.innerHTML = `
+            <span class="text-xs font-bold text-rose-400">● LIVE ISL • ${f.min}'</span>
+            <div class="text-lg font-bold">${f.teamA} vs ${f.teamB}</div>
+            <div class="text-5xl font-extrabold">${f.sA} - ${f.sB}</div>
+            <div class="p-3 rounded-2xl bg-white/10 text-xs font-medium">${f.last}</div>
+          `;
+        } else {
+          const k = state.kabaddi;
+          b.innerHTML = `
+            <span class="text-xs font-bold text-rose-400">● LIVE PRO KABADDI • ${k.min} min</span>
+            <div class="text-lg font-bold">${k.teamA} vs ${k.teamB}</div>
+            <div class="text-5xl font-extrabold">${k.sA} - ${k.sB}</div>
+            <div class="p-3 rounded-2xl bg-white/10 text-xs font-medium">${k.last}</div>
+          `;
+        }
+      }
+
+      el.querySelectorAll('.sp-tab').forEach(btn => btn.onclick = () => {
+        tab = btn.dataset.t;
+        el.querySelectorAll('.sp-tab').forEach(x => x.className = 'sp-tab px-4 py-2 rounded-2xl text-xs font-bold bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800');
+        btn.className = 'sp-tab px-4 py-2 rounded-2xl text-xs font-bold bg-emerald-600 text-white';
+        draw();
+      });
+
+      el.querySelector('#sp-sim').onclick = () => {
+        if (tab === 'cricket') {
+          const c = state.cricket;
+          const outcomes = [
+            { r: 0, w: 0, m: 'Dot ball! Good length delivery.' },
+            { r: 1, w: 0, m: 'Quick single taken to mid-on.' },
+            { r: 2, w: 0, m: 'Good running, 2 runs added.' },
+            { r: 4, w: 0, m: 'FOUR! Cracked through point!' },
+            { r: 6, w: 0, m: 'HUGE SIX! Into the stands!' },
+            { r: 0, w: 1, m: 'WICKET! Caught at deep mid-wicket!' }
+          ];
+          const pick = outcomes[Math.floor(Math.random() * outcomes.length)];
+          c.runs += pick.r; if (c.wkts < 10) c.wkts += pick.w; c.balls++; c.last = pick.m;
+        } else if (tab === 'football') {
+          const f = state.football; f.min = Math.min(90, f.min + 2);
+          if (Math.random() > 0.72) { if (Math.random() > 0.5) { f.sA++; f.last = 'GOAL! Mumbai City scores!'; } else { f.sB++; f.last = 'GOAL! Mohun Bagan strikes!'; } }
+          else f.last = 'Great save by the goalkeeper!';
+        } else {
+          const k = state.kabaddi; k.min = Math.min(40, k.min + 1);
+          if (Math.random() > 0.5) { k.sA += 2; k.last = 'Gujarat Giants raid successful (+2)!'; }
+          else { k.sB += 1; k.last = 'Puneri Paltan tackle point (+1)!'; }
+        }
+        draw();
+      };
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 17: DICTIONARY (100+ WORDS + CUSTOM WORDS)
+    // =========================================================================
+    const BASE_DICT = [
+      ['abundant','/əˈbʌndənt/','adj','Existing in large quantities.','Water is abundant in this region.'],
+      ['accurate','/ˈækjərət/','adj','Correct in all details.','Please give an accurate report.'],
+      ['achieve','/əˈtʃiːv/','verb','Successfully reach a goal.','She worked hard to achieve success.'],
+      ['adapt','/əˈdæpt/','verb','Adjust to new conditions.','We must adapt to changing technology.'],
+      ['admire','/ədˈmaɪər/','verb','Regard with respect or warm approval.','I admire your dedication.'],
+      ['ambitious','/æmˈbɪʃəs/','adj','Having a strong desire to succeed.','He is an ambitious entrepreneur.'],
+      ['analyze','/ˈænəlaɪz/','verb','Examine methodically and in detail.','Let us analyze the data carefully.'],
+      ['ancient','/ˈeɪnʃənt/','adj','Belonging to the very distant past.','India has an ancient heritage.'],
+      ['appreciate','/əˈpriːʃieɪt/','verb','Recognize the full worth of.','I appreciate your timely help.'],
+      ['authentic','/ɔːˈθentɪk/','adj','Of undisputed origin; genuine.','This restaurant serves authentic food.'],
+      ['balance','/ˈbæləns/','noun','An even distribution of weight or elements.','Maintain a healthy work-life balance.'],
+      ['benefit','/ˈbenɪfɪt/','noun','An advantage or profit gained from something.','Exercise has many health benefits.'],
+      ['brilliant','/ˈbrɪljənt/','adj','Exceptionally clever or talented.','That was a brilliant idea!'],
+      ['calm','/kɑːm/','adj','Not showing nervousness or anger.','Stay calm during emergencies.'],
+      ['capable','/ˈkeɪpəbl/','adj','Having the ability to do something.','You are capable of great things.'],
+      ['clarity','/ˈklærəti/','noun','The quality of being coherent and intelligible.','Speak with clarity and confidence.'],
+      ['collaborate','/kəˈlæbəreɪt/','verb','Work jointly on an activity.','Teams collaborate to build better apps.'],
+      ['compassion','/kəmˈpæʃən/','noun','Sympathetic pity and concern for others.','Treat everyone with compassion.'],
+      ['confident','/ˈkɒnfɪdənt/','adj','Feeling sure of oneself.','She felt confident before the interview.'],
+      ['consistent','/kənˈsɪstənt/','adj','Acting or done in the same way over time.','Consistent practice leads to mastery.'],
+      ['courage','/ˈkʌrɪdʒ/','noun','The ability to do something that frightens one.','It takes courage to start anew.'],
+      ['creative','/kriˈeɪtɪv/','adj','Relating to or involving imagination.','He has a very creative mind.'],
+      ['curious','/ˈkjʊəriəs/','adj','Eager to know or learn something.','Stay curious and keep learning.'],
+      ['dedicate','/ˈdedɪkeɪt/','verb','Devote time or effort to a task.','Dedicate an hour daily to reading.'],
+      ['dependable','/dɪˈpendəbl/','adj','Trustworthy and reliable.','A dependable friend is priceless.'],
+      ['determine','/dɪˈtɜːmɪn/','verb','Firmly decide or establish exactly.','Your habits determine your future.'],
+      ['diligent','/ˈdɪlɪdʒənt/','adj','Showing care and conscientiousness in work.','She is a diligent student.'],
+      ['efficient','/ɪˈfɪʃənt/','adj','Achieving maximum productivity with minimum waste.','This app makes daily tasks efficient.'],
+      ['empathy','/ˈempəθi/','noun','The ability to understand another’s feelings.','Good leaders show empathy.'],
+      ['encourage','/ɪnˈkʌrɪdʒ/','verb','Give support, confidence, or hope to.','Always encourage young learners.'],
+      ['essential','/ɪˈsenʃəl/','adj','Absolutely necessary; extremely important.','Clean water is essential for life.'],
+      ['excel','/ɪkˈsel/','verb','Be exceptionally good at an activity.','He continues to excel in mathematics.'],
+      ['focus','/ˈfəʊkəs/','noun','The center of interest or activity.','Keep your focus on the main goal.'],
+      ['generous','/ˈdʒenərəs/','adj','Showing readiness to give more than necessary.','She is generous with her time.'],
+      ['gratitude','/ˈɡrætɪtjuːd/','noun','The quality of being thankful.','Express gratitude every morning.'],
+      ['harmony','/ˈhɑːməni/','noun','Agreement or concord.','We should live in harmony with nature.'],
+      ['honest','/ˈɒnɪst/','adj','Free of deceit; truthful and sincere.','An honest answer builds trust.'],
+      ['humble','/ˈhʌmbl/','adj','Having a modest estimate of one’s importance.','Stay humble even after big wins.'],
+      ['innovate','/ˈɪnəveɪt/','verb','Make changes by introducing new methods.','Startups innovate to solve real problems.'],
+      ['inspire','/ɪnˈspaɪər/','verb','Fill someone with the urge to do something creative.','Great teachers inspire generations.'],
+      ['integrity','/ɪnˈteɡrəti/','noun','The quality of being honest and having strong morals.','Integrity is the foundation of leadership.'],
+      ['journey','/ˈdʒɜːni/','noun','An act of traveling from one place to another.','Every journey begins with a single step.'],
+      ['knowledge','/ˈnɒlɪdʒ/','noun','Facts, information, and skills acquired.','Knowledge grows when shared.'],
+      ['optimistic','/ˌɒptɪˈmɪstɪk/','adj','Hopeful and confident about the future.','Remain optimistic about tomorrow.'],
+      ['patience','/ˈpeɪʃəns/','noun','The capacity to accept delay without anger.','Patience brings peaceful results.'],
+      ['resilient','/rɪˈzɪliənt/','adj','Able to withstand or recover quickly from difficulty.','Resilient people bounce back stronger.'],
+      ['serene','/səˈriːn/','adj','Calm, peaceful, and untroubled.','The morning lake looked serene.'],
+      ['strategy','/ˈstrætədʒi/','noun','A plan of action designed to achieve a major aim.','We need a clear business strategy.'],
+      ['triumph','/ˈtraɪʌmf/','noun','A great victory or achievement.','The mission ended in triumph.'],
+      ['wisdom','/ˈwɪzdəm/','noun','The quality of having experience and good judgment.','Wisdom comes from reflection.']
+    ].map(([w,p,pos,def,ex]) => ({ w, p, pos, def, ex }));
+
+    function renderDictionary(el) {
+      let custom = store.get('custom_dict', []);
+      el.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-900 rounded-3xl p-4 border border-slate-200 dark:border-slate-800 space-y-3">
+            <input id="dict-q" type="text" placeholder="Search English word (e.g. resilient, wisdom, innovate)..." class="w-full px-4 py-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm font-medium" />
+            <details class="text-xs">
+              <summary class="cursor-pointer font-semibold text-indigo-600">+ Add Custom Word</summary>
+              <div class="grid sm:grid-cols-3 gap-2 mt-2">
+                <input id="dc-w" placeholder="Word" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800" />
+                <input id="dc-d" placeholder="Definition" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800" />
+                <button id="dc-add" class="py-2 rounded-xl bg-indigo-600 text-white font-semibold">Save Word</button>
+              </div>
+            </details>
+          </div>
+          <div id="dict-list" class="grid sm:grid-cols-2 gap-3"></div>
+        </div>
+      `;
+
+      function draw(q = '') {
+        const all = [...custom, ...BASE_DICT];
+        const filtered = all.filter(x => x.w.toLowerCase().includes(q) || x.def.toLowerCase().includes(q));
+        el.querySelector('#dict-list').innerHTML = filtered.slice(0, 30).map(x => `
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 border border-slate-200 dark:border-slate-800">
+            <div class="flex items-baseline justify-between gap-2">
+              <h4 class="font-extrabold text-base capitalize">${escapeHTML(x.w)}</h4>
+              <span class="text-xs font-mono text-indigo-500">${escapeHTML(x.p || '')} • ${escapeHTML(x.pos || 'word')}</span>
+            </div>
+            <p class="text-sm text-slate-600 dark:text-slate-300 mt-1">${escapeHTML(x.def)}</p>
+            ${x.ex ? `<p class="text-xs italic text-slate-400 mt-1.5">"${escapeHTML(x.ex)}"</p>` : ''}
+          </div>
+        `).join('') || '<p class="text-sm text-slate-400 col-span-2 text-center py-6">No matching word found.</p>';
+      }
+
+      el.querySelector('#dict-q').oninput = e => draw(e.target.value.trim().toLowerCase());
+      el.querySelector('#dc-add').onclick = () => {
+        const w = el.querySelector('#dc-w').value.trim();
+        const def = el.querySelector('#dc-d').value.trim();
+        if (!w || !def) return showToast('Enter word & definition', 'error');
+        custom.unshift({ w, p: '/custom/', pos: 'custom', def, ex: '' });
+        store.set('custom_dict', custom);
+        el.querySelector('#dc-w').value = ''; el.querySelector('#dc-d').value = '';
+        showToast('Custom word saved!', 'success');
+        draw();
+      };
+      draw();
+    }
+
+    // =========================================================================
+    // TOOL 18: HINDI ↔ ENGLISH TRANSLATOR
+    // =========================================================================
+    function renderTranslator(el) {
+      const pairs = [
+        ['namaste', 'नमस्ते', 'Hello / Greetings'],
+        ['aap kaise hain', 'आप कैसे हैं?', 'How are you?'],
+        ['main theek hoon', 'मैं ठीक हूँ', 'I am fine'],
+        ['dhanyavaad', 'धन्यवाद', 'Thank you'],
+        ['shukriya', 'शुक्रिया', 'Thank you'],
+        ['subh prabhat', 'सुप्रभात', 'Good morning'],
+        ['subh ratri', 'शुभ रात्रि', 'Good night'],
+        ['aapka naam kya hai', 'आपका नाम क्या है?', 'What is your name?'],
+        ['mera naam', 'मेरा नाम', 'My name is'],
+        ['madad', 'मदद', 'Help'],
+        ['paani', 'पानी', 'Water'],
+        ['khana', 'खाना', 'Food'],
+        ['ghar', 'घर', 'Home'],
+        ['dost', 'दोस्त', 'Friend'],
+        ['samay', 'समय', 'Time'],
+        ['kitab', 'किताब', 'Book'],
+        ['kaam', 'काम', 'Work'],
+        ['pyaar', 'प्यार', 'Love'],
+        ['khushi', 'खुशी', 'Happiness'],
+        ['mujhe madad chahiye', 'मुझे मदद चाहिए', 'I need help'],
+        ['yeh kitne ka hai', 'यह कितने का है?', 'How much does this cost?'],
+        ['kripaya', 'कृपया', 'Please'],
+        ['maaf kijiye', 'माफ़ कीजिए', 'Excuse me / Sorry']
+      ];
+      let mode = 'hi2en'; // hi2en or en2hi
+
+      el.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200 dark:border-slate-800 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <span id="tr-from" class="font-bold text-sm px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600">Hindi / Hinglish</span>
+            <button id="tr-swap" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-sm">⇄ Swap</button>
+            <span id="tr-to" class="font-bold text-sm px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600">English</span>
+          </div>
+          <textarea id="tr-in" rows="3" placeholder="Type Hindi/Hinglish (e.g. aap kaise hain, dhanyavaad, paani)..." class="w-full p-3.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm"></textarea>
+          <div class="p-4 rounded-2xl bg-indigo-50/70 dark:bg-slate-800/80 min-h-[80px] flex flex-col justify-between">
+            <div id="tr-out" class="text-base font-bold text-indigo-700 dark:text-indigo-300">Translation will appear here...</div>
+            <div class="flex justify-end mt-2">
+              <button id="tr-copy" class="text-xs font-semibold px-3 py-1 rounded-lg bg-white dark:bg-slate-700 shadow-sm">Copy</button>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-slate-400 mb-2">Quick Phrases (Tap to try):</p>
+            <div class="flex flex-wrap gap-1.5">
+              ${pairs.slice(0, 8).map(p => `<button data-p="${p[0]}" class="tr-chip text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-indigo-100">${p[1]} (${p[0]})</button>`).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+
+      function translate() {
+        const raw = el.querySelector('#tr-in').value.trim().toLowerCase();
+        const out = el.querySelector('#tr-out');
+        if (!raw) { out.textContent = 'Translation will appear here...'; return; }
+        if (mode === 'hi2en') {
+          const exact = pairs.find(p => p[0] === raw || p[1].toLowerCase() === raw);
+          if (exact) { out.textContent = exact[2]; return; }
+          const words = raw.split(/\s+/).map(w => {
+            const m = pairs.find(p => p[0] === w || p[1] === w);
+            return m ? m[2] : w;
+          });
+          out.textContent = words.join(' ');
+        } else {
+          const exact = pairs.find(p => p[2].toLowerCase().includes(raw));
+          out.textContent = exact ? `${exact[1]} (${exact[0]})` : 'Try common words like: hello, thank you, water, friend, help, home';
+        }
+      }
+
+      el.querySelector('#tr-in').oninput = translate;
+      el.querySelector('#tr-swap').onclick = () => {
+        mode = mode === 'hi2en' ? 'en2hi' : 'hi2en';
+        el.querySelector('#tr-from').textContent = mode === 'hi2en' ? 'Hindi / Hinglish' : 'English';
+        el.querySelector('#tr-to').textContent = mode === 'hi2en' ? 'English' : 'Hindi / Hinglish';
+        el.querySelector('#tr-in').value = '';
+        translate();
+      };
+      el.querySelector('#tr-copy').onclick = () => copyText(el.querySelector('#tr-out').textContent);
+      el.querySelectorAll('.tr-chip').forEach(c => c.onclick = () => {
+        mode = 'hi2en';
+        el.querySelector('#tr-from').textContent = 'Hindi / Hinglish';
+        el.querySelector('#tr-to').textContent = 'English';
+        el.querySelector('#tr-in').value = c.dataset.p;
+        translate();
+      });
+    }
+
+    // =========================================================================
+    // TOOL 19: CHAT BOX
+    // =========================================================================
+    function renderChatBox(el) {
+      let msgs = store.get('chat_msgs', [
+        { from: 'bot', text: 'Namaste! 👋 Welcome to One Click Chat Box. Send a message, note, or tap an emoji!', time: 'Now' }
+      ]);
+
+      el.innerHTML = `
+        <div class="max-w-xl mx-auto bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col h-[520px] shadow-sm">
+          <div class="px-4 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span><span class="font-bold text-sm">One Click Assistant & Notes Chat</span></div>
+            <button id="ch-clear" class="text-xs text-rose-500 font-semibold">Clear Chat</button>
+          </div>
+          <div id="ch-feed" class="flex-1 p-4 overflow-y-auto space-y-3 bg-slate-50/60 dark:bg-slate-950/40"></div>
+          <div class="px-3 pt-2 flex gap-1.5 overflow-x-auto border-t border-slate-200 dark:border-slate-800">
+            ${['😊','👍','🔥','🎉','🙏','💡','🏏'].map(em => `<button class="ch-em text-lg px-2 py-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">${em}</button>`).join('')}
+          </div>
+          <div class="p-3 flex gap-2">
+            <input id="ch-in" type="text" placeholder="Type a message..." class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-100 dark:bg-slate-800 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+            <button id="ch-send" class="px-5 py-2.5 rounded-2xl bg-indigo-600 text-white font-semibold text-sm">Send</button>
+          </div>
+        </div>
+      `;
+
+      const feed = el.querySelector('#ch-feed');
+      function draw() {
+        feed.innerHTML = msgs.map(m => `
+          <div class="flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}">
+            <div class="max-w-[80%] px-4 py-2.5 rounded-2xl text-sm ${m.from === 'me' ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-bl-sm'}">
+              <div>${escapeHTML(m.text)}</div>
+              <div class="text-[10px] opacity-70 mt-1 text-right">${m.time}</div>
+            </div>
+          </div>
+        `).join('');
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function send() {
+        const inp = el.querySelector('#ch-in');
+        const txt = inp.value.trim();
+        if (!txt) return;
+        const time = new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+        msgs.push({ from: 'me', text: txt, time });
+        inp.value = '';
+        store.set('chat_msgs', msgs);
+        draw();
+
+        // Smart quick reply
+        setTimeout(() => {
+          const low = txt.toLowerCase();
+          let reply = 'Got it! Saved in your chat thread. 👍';
+          if (low.includes('hi') || low.includes('hello') || low.includes('namaste')) reply = 'Hello! How can One Click help you today? 😊';
+          else if (low.includes('time')) reply = 'Current time is ' + new Date().toLocaleTimeString('en-IN') + ' ⏰';
+          else if (low.includes('score') || low.includes('cricket')) reply = 'Check out the Sport Live Score tool from Home for live updates! 🏏';
+          msgs.push({ from: 'bot', text: reply, time: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' }) });
+          store.set('chat_msgs', msgs);
+          draw();
+        }, 450);
+      }
+
+      el.querySelector('#ch-send').onclick = send;
+      el.querySelector('#ch-in').onkeydown = e => { if (e.key === 'Enter') send(); };
+      el.querySelectorAll('.ch-em').forEach(b => b.onclick = () => { el.querySelector('#ch-in').value += b.textContent; el.querySelector('#ch-in').focus(); });
+      el.querySelector('#ch-clear').onclick = () => { msgs = []; store.set('chat_msgs', []); draw(); };
+      draw();
+    }
+
+    // =========================================================================
+    // 5. INITIALIZE APP
+    // =========================================================================
+    window.onload = function () {
+      initTheme();
+      renderHomeGrid();
+    };
+  </script>
+</body>
+</html>
+```
